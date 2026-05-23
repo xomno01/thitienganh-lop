@@ -1,0 +1,1311 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Clock, ChevronLeft, ChevronRight, CheckCircle2, 
+  XCircle, AlertCircle, PlayCircle, BookOpen, Award, ListChecks, FileText
+} from 'lucide-react';
+
+const exam1Questions = [
+  {
+    id: 1,
+    part: "Phần 1: Ngữ âm (Phonetics)",
+    instruction: "Chọn từ có phần gạch chân phát âm khác với các từ còn lại.",
+    question: "A. n**a**ture\nB. f**a**mous\nC. d**a**nger\nD. p**a**ssenger",
+    options: ["A. nature", "B. famous", "C. danger", "D. passenger"],
+    correct: 3,
+    explanation: "Chữ 'a' trong 'passenger' phát âm là /æ/. Các từ còn lại phát âm là /eɪ/."
+  },
+  {
+    id: 2,
+    part: "Phần 1: Ngữ âm (Phonetics)",
+    instruction: "Chọn từ có phần gạch chân phát âm khác với các từ còn lại.",
+    question: "A. smil**ed**\nB. look**ed**\nC. watch**ed**\nD. laugh**ed**",
+    options: ["A. smiled", "B. looked", "C. watched", "D. laughed"],
+    correct: 0,
+    explanation: "Đuôi '-ed' trong 'smiled' phát âm là /d/. Các từ còn lại tận cùng là âm vô thanh /k/, /tʃ/, /f/ nên phát âm là /t/."
+  },
+  {
+    id: 3,
+    part: "Phần 1: Ngữ âm (Phonetics)",
+    instruction: "Chọn từ có trọng âm chính rơi vào vị trí khác với các từ còn lại.",
+    question: "A. pollution\nB. computer\nC. currency\nD. allowance",
+    options: ["A. pollution", "B. computer", "C. currency", "D. allowance"],
+    correct: 2,
+    explanation: "Từ 'currency' có trọng âm rơi vào âm tiết thứ nhất. Các từ còn lại trọng âm rơi vào âm tiết thứ hai."
+  },
+  {
+    id: 4,
+    part: "Phần 1: Ngữ âm (Phonetics)",
+    instruction: "Chọn từ có trọng âm chính rơi vào vị trí khác với các từ còn lại.",
+    question: "A. visit\nB. invent\nC. depend\nD. agree",
+    options: ["A. visit", "B. invent", "C. depend", "D. agree"],
+    correct: 0,
+    explanation: "Từ 'visit' có trọng âm rơi vào âm tiết thứ nhất. Các từ còn lại là động từ 2 âm tiết có trọng âm rơi vào âm tiết thứ hai."
+  },
+  {
+    id: 5,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "My father _____ for the national bank since 2010.",
+    options: ["A. works", "B. worked", "C. has worked", "D. is working"],
+    correct: 2,
+    explanation: "Dấu hiệu nhận biết 'since 2010' (từ năm 2010) đi kèm với thì Hiện tại hoàn thành (has/have + V_PII)."
+  },
+  {
+    id: 6,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "I wish I _____ wings like a bird to fly around the world.",
+    options: ["A. have", "B. had", "C. will have", "D. am having"],
+    correct: 1,
+    explanation: "Cấu trúc câu ước ở hiện tại: S + wish(es) + S + V(quá khứ đơn). Ta dùng 'had'."
+  },
+  {
+    id: 7,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "Remember to _____ your shoes when you go into the temple.",
+    options: ["A. take off", "B. put on", "C. look after", "D. turn off"],
+    correct: 0,
+    explanation: "Cụm động từ 'take off' mang nghĩa là cởi ra (giày dép, quần áo). 'put on' là mặc vào."
+  },
+  {
+    id: 8,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "The boy _____ won the first prize in the English contest is my cousin.",
+    options: ["A. who", "B. which", "C. whom", "D. whose"],
+    correct: 0,
+    explanation: "Đại từ quan hệ 'who' thay thế cho danh từ chỉ người 'The boy' và làm chủ ngữ cho động từ 'won'."
+  },
+  {
+    id: 9,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "A new hospital _____ in our neighborhood next year.",
+    options: ["A. builds", "B. is built", "C. will build", "D. will be built"],
+    correct: 3,
+    explanation: "Chủ ngữ là vật (A new hospital) nên dùng bị động. Dấu hiệu 'next year' -> Bị động tương lai đơn: will be + V_PII."
+  },
+  {
+    id: 10,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "You are going to the party tonight, _____?",
+    options: ["A. are you", "B. aren't you", "C. do you", "D. don't you"],
+    correct: 1,
+    explanation: "Câu hỏi đuôi: Mệnh đề chính khẳng định 'are' -> đuôi phải là phủ định 'aren't'."
+  },
+  {
+    id: 11,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "If the weather is fine tomorrow, we _____ a picnic.",
+    options: ["A. have", "B. had", "C. will have", "D. would have"],
+    correct: 2,
+    explanation: "Câu điều kiện loại 1 diễn tả sự việc có thể xảy ra ở hiện tại hoặc tương lai: If + S + V(hiện tại), S + will + V(nguyên thể)."
+  },
+  {
+    id: 12,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "We usually go to our home village _____ the summer.",
+    options: ["A. in", "B. on", "C. at", "D. to"],
+    correct: 0,
+    explanation: "Giới từ 'in' đi cùng với các mùa trong năm (in the summer, in spring...)."
+  },
+  {
+    id: 13,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "She suggested _____ money for the poor people in the region.",
+    options: ["A. save", "B. to save", "C. saving", "D. saved"],
+    correct: 2,
+    explanation: "Cấu trúc S + suggest + V-ing: Gợi ý cùng làm việc gì đó."
+  },
+  {
+    id: 14,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "Solar energy doesn't cause _____.",
+    options: ["A. pollute", "B. polluted", "C. pollution", "D. pollutant"],
+    correct: 2,
+    explanation: "Sau động từ 'cause' (gây ra) cần một danh từ. 'pollution' (sự ô nhiễm) là danh từ phù hợp nhất về nghĩa."
+  },
+  {
+    id: 15,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "_____ he was very tired, he finished all his homework.",
+    options: ["A. Because", "B. Although", "C. So", "D. Therefore"],
+    correct: 1,
+    explanation: "Hai mệnh đề mang nghĩa tương phản (rất mệt - vẫn hoàn thành bài tập) nên dùng liên từ 'Although' (Mặc dù)."
+  },
+  {
+    id: 16,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "I'm looking forward to _____ from you soon.",
+    options: ["A. hear", "B. hearing", "C. heard", "D. be heard"],
+    correct: 1,
+    explanation: "Cấu trúc look forward to + V-ing: Trông mong, mong đợi làm điều gì."
+  },
+  {
+    id: 17,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "The man _____ car was stolen called the police.",
+    options: ["A. who", "B. whose", "C. which", "D. whom"],
+    correct: 1,
+    explanation: "Đại từ quan hệ 'whose' dùng để chỉ sự sở hữu (chiếc xe của người đàn ông đó)."
+  },
+  {
+    id: 18,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "I'm not very fond _____ playing violent video games.",
+    options: ["A. in", "B. of", "C. at", "D. with"],
+    correct: 1,
+    explanation: "Cụm tính từ cố định: be fond of + V-ing/Noun (thích thú, hứng thú với cái gì)."
+  },
+  {
+    id: 19,
+    part: "Phần 3: Giao tiếp (Communication)",
+    instruction: "Chọn câu trả lời phù hợp nhất cho các tình huống giao tiếp.",
+    question: "John: \"Congratulations on your excellent exam results!\"\nMary: \"_____\"",
+    options: ["A. Thanks a lot.", "B. What a pity.", "C. I'm sorry.", "D. That's fine."],
+    correct: 0,
+    explanation: "Để đáp lại lời chúc mừng (Congratulations), cách lịch sự và tự nhiên nhất là cảm ơn (Thanks a lot)."
+  },
+  {
+    id: 20,
+    part: "Phần 3: Giao tiếp (Communication)",
+    instruction: "Chọn câu trả lời phù hợp nhất cho các tình huống giao tiếp.",
+    question: "Peter: \"Why don't we go camping this weekend?\"\nDaisy: \"_____\"",
+    options: ["A. You're welcome.", "B. That's a good idea.", "C. Not at all.", "D. Yes, I do."],
+    correct: 1,
+    explanation: "Để đáp lại một lời đề nghị, rủ rê (Why don't we...?), dùng 'That's a good idea' (Ý kiến hay đấy) là chuẩn nhất."
+  },
+  {
+    id: 21,
+    part: "Phần 4: Đồng nghĩa - Trái nghĩa (Synonyms & Antonyms)",
+    instruction: "Chọn từ ĐỒNG NGHĨA với từ in đậm trong câu sau.",
+    question: "The boy was **scared** when he saw the big wild bear.",
+    options: ["A. happy", "B. excited", "C. frightened", "D. bored"],
+    correct: 2,
+    explanation: "'scared' mang nghĩa là sợ hãi, đồng nghĩa với 'frightened'."
+  },
+  {
+    id: 22,
+    part: "Phần 4: Đồng nghĩa - Trái nghĩa (Synonyms & Antonyms)",
+    instruction: "Chọn từ ĐỒNG NGHĨA với từ in đậm trong câu sau.",
+    question: "It is **vital** that we protect the forests from destruction.",
+    options: ["A. important", "B. impossible", "C. unnecessary", "D. easy"],
+    correct: 0,
+    explanation: "'vital' mang nghĩa là thiết yếu, vô cùng quan trọng, đồng nghĩa với 'important'."
+  },
+  {
+    id: 23,
+    part: "Phần 4: Đồng nghĩa - Trái nghĩa (Synonyms & Antonyms)",
+    instruction: "Chọn từ TRÁI NGHĨA với từ in đậm trong câu sau.",
+    question: "We must **protect** the environment from severe pollution.",
+    options: ["A. save", "B. destroy", "C. clean", "D. improve"],
+    correct: 1,
+    explanation: "'protect' là bảo vệ. Trái nghĩa với bảo vệ là phá hủy 'destroy'."
+  },
+  {
+    id: 24,
+    part: "Phần 4: Đồng nghĩa - Trái nghĩa (Synonyms & Antonyms)",
+    instruction: "Chọn từ TRÁI NGHĨA với từ in đậm trong câu sau.",
+    question: "She is a very **hard-working** student in her class.",
+    options: ["A. lazy", "B. careful", "C. smart", "D. active"],
+    correct: 0,
+    explanation: "'hard-working' là chăm chỉ. Trái nghĩa với chăm chỉ là lười biếng 'lazy'."
+  },
+  {
+    id: 25,
+    part: "Phần 5: Tìm lỗi sai (Error Identification)",
+    instruction: "Chọn phần gạch chân có chứa lỗi sai cần được sửa lại.",
+    question: "She (A) asked me (B) **what did I want** (C) to buy for her (D) birthday.",
+    options: ["A. She", "B. asked me", "C. what did I want", "D. birthday"],
+    correct: 2,
+    explanation: "Trong câu tường thuật, sau từ để hỏi (what) phải là mệnh đề khẳng định (S + V lùi thì), không đảo trợ động từ. Sửa lại: 'what I wanted'."
+  },
+  {
+    id: 26,
+    part: "Phần 5: Tìm lỗi sai (Error Identification)",
+    instruction: "Chọn phần gạch chân có chứa lỗi sai cần được sửa lại.",
+    question: "The (A) children laughed **happy** (B) when they saw (C) the funny monkeys (D).",
+    options: ["A. The", "B. happy", "C. saw", "D. monkeys"],
+    correct: 1,
+    explanation: "Bổ nghĩa cho động từ thường 'laughed' phải là trạng từ. Sửa tính từ 'happy' thành trạng từ 'happily'."
+  },
+  {
+    id: 27,
+    part: "Phần 5: Tìm lỗi sai (Error Identification)",
+    instruction: "Chọn phần gạch chân có chứa lỗi sai cần được sửa lại.",
+    question: "My mother enjoys (A) **to plant** (B) roses (C) in the garden (D).",
+    options: ["A. enjoys", "B. to plant", "C. roses", "D. garden"],
+    correct: 1,
+    explanation: "Sau động từ 'enjoy' yêu cầu một danh động từ (V-ing). Sửa 'to plant' thành 'planting'."
+  },
+  {
+    id: 28,
+    part: "Phần 6: Đọc điền từ (Guided Cloze)",
+    instruction: "Đọc đoạn văn và chọn đáp án đúng nhất để điền vào chỗ trống.",
+    passageTitle: "Đoạn văn:",
+    passage: "Tet is the most important (28) _______ in Vietnam. It usually happens in late January or early February. A few days before Tet, people clean and (29) _______ their houses with flowers. During Tet, families gather together and enjoy special (30) _______ such as banh chung and spring rolls. Children are very happy because they often receive lucky money (31) _______ red envelopes. Tet is a time for forgiveness and (32) _______.",
+    question: "Question 28:",
+    options: ["A. festival", "B. party", "C. meeting", "D. game"],
+    correct: 0,
+    explanation: "Tet là một 'festival' (lễ hội) truyền thống quan trọng nhất ở Việt Nam."
+  },
+  {
+    id: 29,
+    part: "Phần 6: Đọc điền từ (Guided Cloze)",
+    instruction: "Đọc đoạn văn và chọn đáp án đúng nhất để điền vào chỗ trống.",
+    passageTitle: "Đoạn văn:",
+    passage: "Tet is the most important (28) _______ in Vietnam. It usually happens in late January or early February. A few days before Tet, people clean and (29) _______ their houses with flowers. During Tet, families gather together and enjoy special (30) _______ such as banh chung and spring rolls. Children are very happy because they often receive lucky money (31) _______ red envelopes. Tet is a time for forgiveness and (32) _______.",
+    question: "Question 29:",
+    options: ["A. build", "B. paint", "C. decorate", "D. make"],
+    correct: 2,
+    explanation: "'decorate their houses with flowers' mang nghĩa là trang trí nhà cửa bằng hoa."
+  },
+  {
+    id: 30,
+    part: "Phần 6: Đọc điền từ (Guided Cloze)",
+    instruction: "Đọc đoạn văn và chọn đáp án đúng nhất để điền vào chỗ trống.",
+    passageTitle: "Đoạn văn:",
+    passage: "Tet is the most important (28) _______ in Vietnam. It usually happens in late January or early February. A few days before Tet, people clean and (29) _______ their houses with flowers. During Tet, families gather together and enjoy special (30) _______ such as banh chung and spring rolls. Children are very happy because they often receive lucky money (31) _______ red envelopes. Tet is a time for forgiveness and (32) _______.",
+    question: "Question 30:",
+    options: ["A. meals", "B. food", "C. drinks", "D. things"],
+    correct: 1,
+    explanation: "Bánh chưng, nem rán (spring rolls) là đồ ăn. Từ 'food' (thức ăn) là từ phù hợp nhất. 'Meals' là bữa ăn."
+  },
+  {
+    id: 31,
+    part: "Phần 6: Đọc điền từ (Guided Cloze)",
+    instruction: "Đọc đoạn văn và chọn đáp án đúng nhất để điền vào chỗ trống.",
+    passageTitle: "Đoạn văn:",
+    passage: "Tet is the most important (28) _______ in Vietnam. It usually happens in late January or early February. A few days before Tet, people clean and (29) _______ their houses with flowers. During Tet, families gather together and enjoy special (30) _______ such as banh chung and spring rolls. Children are very happy because they often receive lucky money (31) _______ red envelopes. Tet is a time for forgiveness and (32) _______.",
+    question: "Question 31:",
+    options: ["A. at", "B. on", "C. to", "D. in"],
+    correct: 3,
+    explanation: "Tiền lì xì được đặt 'trong' phong bao đỏ, dùng giới từ 'in'."
+  },
+  {
+    id: 32,
+    part: "Phần 6: Đọc điền từ (Guided Cloze)",
+    instruction: "Đọc đoạn văn và chọn đáp án đúng nhất để điền vào chỗ trống.",
+    passageTitle: "Đoạn văn:",
+    passage: "Tet is the most important (28) _______ in Vietnam. It usually happens in late January or early February. A few days before Tet, people clean and (29) _______ their houses with flowers. During Tet, families gather together and enjoy special (30) _______ such as banh chung and spring rolls. Children are very happy because they often receive lucky money (31) _______ red envelopes. Tet is a time for forgiveness and (32) _______.",
+    question: "Question 32:",
+    options: ["A. happiness", "B. sadness", "C. hope", "D. luck"],
+    correct: 0,
+    explanation: "Tết là thời gian của sự tha thứ và 'hạnh phúc' (happiness). Các lựa chọn khác không hợp logic văn cảnh."
+  },
+  {
+    id: 33,
+    part: "Phần 7: Đọc hiểu (Reading Comprehension)",
+    instruction: "Đọc đoạn văn và chọn câu trả lời đúng nhất cho các câu hỏi.",
+    passageTitle: "Đoạn văn:",
+    passage: "The Internet has rapidly developed and become part of our daily life. It's a very fast and convenient way to get information. People use the Internet for many purposes: education, communication, entertainment and commerce. The Internet helps people communicate with friends and relatives by means of email or chatting.\nHowever, the Internet has limitations. It is time-consuming and costly. It is also dangerous because of viruses and bad programs. Moreover, Internet users sometimes have to suffer various risks such as spam or electronic junk mail, and personal information leaking. So, while enjoying surfing, be alert!",
+    question: "What is the main idea of the passage?",
+    options: ["A. The benefits and drawbacks of the Internet.", "B. The history of the Internet.", "C. How to use the Internet safely.", "D. The entertainment value of the Internet."],
+    correct: 0,
+    explanation: "Đoạn văn nói về cả lợi ích (nhanh, giáo dục, liên lạc) ở đoạn 1 và tác hại (tốn thời gian, tốn kém, rủi ro) ở đoạn 2. Nên đáp án A là chính xác nhất."
+  },
+  {
+    id: 34,
+    part: "Phần 7: Đọc hiểu (Reading Comprehension)",
+    instruction: "Đọc đoạn văn và chọn câu trả lời đúng nhất cho các câu hỏi.",
+    passageTitle: "Đoạn văn:",
+    passage: "The Internet has rapidly developed and become part of our daily life. It's a very fast and convenient way to get information. People use the Internet for many purposes: education, communication, entertainment and commerce. The Internet helps people communicate with friends and relatives by means of email or chatting.\nHowever, the Internet has limitations. It is time-consuming and costly. It is also dangerous because of viruses and bad programs. Moreover, Internet users sometimes have to suffer various risks such as spam or electronic junk mail, and personal information leaking. So, while enjoying surfing, be alert!",
+    question: "The word \"It\" in line 2 refers to:",
+    options: ["A. Daily life", "B. The Internet", "C. Information", "D. Communication"],
+    correct: 1,
+    explanation: "Câu trước là 'The Internet has rapidly developed...'. Câu sau 'It is a very fast...' nên 'It' chính là thay thế cho 'The Internet'."
+  },
+  {
+    id: 35,
+    part: "Phần 7: Đọc hiểu (Reading Comprehension)",
+    instruction: "Đọc đoạn văn và chọn câu trả lời đúng nhất cho các câu hỏi.",
+    passageTitle: "Đoạn văn:",
+    passage: "The Internet has rapidly developed and become part of our daily life. It's a very fast and convenient way to get information. People use the Internet for many purposes: education, communication, entertainment and commerce. The Internet helps people communicate with friends and relatives by means of email or chatting.\nHowever, the Internet has limitations. It is time-consuming and costly. It is also dangerous because of viruses and bad programs. Moreover, Internet users sometimes have to suffer various risks such as spam or electronic junk mail, and personal information leaking. So, while enjoying surfing, be alert!",
+    question: "According to the passage, the Internet is NOT used for:",
+    options: ["A. education", "B. communication", "C. playing sports", "D. commerce"],
+    correct: 2,
+    explanation: "Đoạn văn đề cập đến 'education, communication, entertainment and commerce'. Không nhắc đến việc dùng mạng để chơi thể thao thực tế (playing sports)."
+  },
+  {
+    id: 36,
+    part: "Phần 7: Đọc hiểu (Reading Comprehension)",
+    instruction: "Đọc đoạn văn và chọn câu trả lời đúng nhất cho các câu hỏi.",
+    passageTitle: "Đoạn văn:",
+    passage: "The Internet has rapidly developed and become part of our daily life. It's a very fast and convenient way to get information. People use the Internet for many purposes: education, communication, entertainment and commerce. The Internet helps people communicate with friends and relatives by means of email or chatting.\nHowever, the Internet has limitations. It is time-consuming and costly. It is also dangerous because of viruses and bad programs. Moreover, Internet users sometimes have to suffer various risks such as spam or electronic junk mail, and personal information leaking. So, while enjoying surfing, be alert!",
+    question: "Which of the following is a disadvantage of the Internet mentioned in the passage?",
+    options: ["A. It is fast.", "B. It is convenient.", "C. It can be costly and dangerous.", "D. It is easy to use."],
+    correct: 2,
+    explanation: "Đoạn 2 chỉ rõ nhược điểm: 'It is time-consuming and costly. It is also dangerous...'"
+  },
+  {
+    id: 37,
+    part: "Phần 7: Đọc hiểu (Reading Comprehension)",
+    instruction: "Đọc đoạn văn và chọn câu trả lời đúng nhất cho các câu hỏi.",
+    passageTitle: "Đoạn văn:",
+    passage: "The Internet has rapidly developed and become part of our daily life. It's a very fast and convenient way to get information. People use the Internet for many purposes: education, communication, entertainment and commerce. The Internet helps people communicate with friends and relatives by means of email or chatting.\nHowever, the Internet has limitations. It is time-consuming and costly. It is also dangerous because of viruses and bad programs. Moreover, Internet users sometimes have to suffer various risks such as spam or electronic junk mail, and personal information leaking. So, while enjoying surfing, be alert!",
+    question: "The word \"alert\" in the last sentence is closest in meaning to:",
+    options: ["A. careful", "B. happy", "C. tired", "D. angry"],
+    correct: 0,
+    explanation: "'alert' mang nghĩa là cảnh giác, cẩn thận. Đồng nghĩa với 'careful'."
+  },
+  {
+    id: 38,
+    part: "Phần 8: Viết lại câu (Sentence Transformation)",
+    instruction: "Chọn câu có nghĩa gần nhất với câu đã cho.",
+    question: "\"Where do you live?\" he asked me.",
+    options: ["A. He asked me where I live.", "B. He asked me where did I live.", "C. He asked me where I lived.", "D. He asked me where lived I."],
+    correct: 2,
+    explanation: "Chuyển từ trực tiếp sang gián tiếp với câu hỏi Wh-: S + asked + O + Wh-word + S + V (lùi thì). Hiện tại đơn lùi về quá khứ đơn."
+  },
+  {
+    id: 39,
+    part: "Phần 8: Viết lại câu (Sentence Transformation)",
+    instruction: "Chọn câu có nghĩa gần nhất với câu đã cho.",
+    question: "People speak English all over the world.",
+    options: ["A. English is spoken all over the world.", "B. English was spoken all over the world.", "C. English is speak all over the world.", "D. English has spoken all over the world."],
+    correct: 0,
+    explanation: "Câu bị động thì hiện tại đơn: S(mới) + am/is/are + V_PII. Chủ ngữ 'English' là số ít nên dùng 'is spoken'."
+  },
+  {
+    id: 40,
+    part: "Phần 8: Viết lại câu (Sentence Transformation)",
+    instruction: "Chọn câu có nghĩa gần nhất với câu đã cho.",
+    question: "It is raining heavily, so we can't go out.",
+    options: ["A. Because it is raining heavily, so we can't go out.", "B. Because it is raining heavily, we can't go out.", "C. Because of it is raining heavily, we can't go out.", "D. Because it is raining heavily, but we can't go out."],
+    correct: 1,
+    explanation: "Mệnh đề nguyên nhân dùng Because: Because + S + V, S + V. Lưu ý: Đã dùng Because thì không dùng So."
+  }
+];
+
+const exam2Questions = [
+  {
+    id: 41,
+    part: "Phần 1: Ngữ âm (Phonetics)",
+    instruction: "Chọn từ có phần gạch chân phát âm khác với các từ còn lại.",
+    question: "A. s**ch**ool\nB. **ch**ild\nC. **ch**eese\nD. **ch**urch",
+    options: ["A. school", "B. child", "C. cheese", "D. church"],
+    correct: 0,
+    explanation: "Chữ 'ch' trong 'school' phát âm là /k/. Các từ còn lại phát âm là /tʃ/."
+  },
+  {
+    id: 42,
+    part: "Phần 1: Ngữ âm (Phonetics)",
+    instruction: "Chọn từ có phần gạch chân phát âm khác với các từ còn lại.",
+    question: "A. read**s**\nB. stop**s**\nC. want**s**\nD. laugh**s**",
+    options: ["A. reads", "B. stops", "C. wants", "D. laughs"],
+    correct: 0,
+    explanation: "Đuôi '-s' trong 'reads' phát âm là /z/ do tận cùng bằng âm hữu thanh /d/. Các từ còn lại tận cùng bằng âm vô thanh /p/, /t/, /f/ nên phát âm là /s/."
+  },
+  {
+    id: 43,
+    part: "Phần 1: Ngữ âm (Phonetics)",
+    instruction: "Chọn từ có trọng âm chính rơi vào vị trí khác với các từ còn lại.",
+    question: "A. happen\nB. finish\nC. answer\nD. decide",
+    options: ["A. happen", "B. finish", "C. answer", "D. decide"],
+    correct: 3,
+    explanation: "Từ 'decide' có trọng âm rơi vào âm tiết thứ hai. Các động từ còn lại đều có trọng âm rơi vào âm tiết thứ nhất."
+  },
+  {
+    id: 44,
+    part: "Phần 1: Ngữ âm (Phonetics)",
+    instruction: "Chọn từ có trọng âm chính rơi vào vị trí khác với các từ còn lại.",
+    question: "A. tradition\nB. family\nC. animal\nD. holiday",
+    options: ["A. tradition", "B. family", "C. animal", "D. holiday"],
+    correct: 0,
+    explanation: "Từ 'tradition' có trọng âm nhấn vào âm tiết trước đuôi -tion (âm thứ 2). Các từ còn lại có trọng âm ở âm tiết thứ nhất."
+  },
+  {
+    id: 45,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "If I _____ you, I would take that English course.",
+    options: ["A. am", "B. was", "C. were", "D. have been"],
+    correct: 2,
+    explanation: "Câu điều kiện loại 2 giả định trái hiện tại. Động từ to be luôn dùng 'were' cho tất cả các ngôi."
+  },
+  {
+    id: 46,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "The old house _____ in 1990 by my grandfather.",
+    options: ["A. builds", "B. built", "C. was built", "D. is built"],
+    correct: 2,
+    explanation: "Chủ ngữ là vật (The old house) và thời gian trong quá khứ (in 1990) nên cần dùng thì quá khứ đơn ở thể bị động: was + V_PII."
+  },
+  {
+    id: 47,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "He asked me where I _____ from.",
+    options: ["A. come", "B. came", "C. to come", "D. coming"],
+    correct: 1,
+    explanation: "Câu tường thuật lùi thì: Hiện tại đơn 'come' lùi thành quá khứ đơn 'came'."
+  },
+  {
+    id: 48,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "Would you mind _____ the window? It's very hot in here.",
+    options: ["A. opening", "B. to open", "C. open", "D. opened"],
+    correct: 0,
+    explanation: "Cấu trúc: Would you mind + V-ing...? (Bạn có phiền làm việc gì đó không?)."
+  },
+  {
+    id: 49,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "He is the teacher _____ taught me math last year.",
+    options: ["A. which", "B. who", "C. whom", "D. whose"],
+    correct: 1,
+    explanation: "Đại từ quan hệ 'who' thay thế cho danh từ chỉ người 'the teacher' và làm chủ ngữ cho động từ 'taught'."
+  },
+  {
+    id: 50,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "They have lived in this city _____ 10 years.",
+    options: ["A. in", "B. since", "C. for", "D. ago"],
+    correct: 2,
+    explanation: "Trong thì hiện tại hoàn thành, 'for' + khoảng thời gian (10 years). 'since' + mốc thời gian."
+  },
+  {
+    id: 51,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "You don't like watching sports on TV, _____?",
+    options: ["A. do you", "B. don't you", "C. are you", "D. aren't you"],
+    correct: 0,
+    explanation: "Câu hỏi đuôi: Mệnh đề chính là phủ định (don't like) nên đuôi phải là khẳng định (do you)."
+  },
+  {
+    id: 52,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "My brother is much _____ than me.",
+    options: ["A. tall", "B. taller", "C. tallest", "D. more tall"],
+    correct: 1,
+    explanation: "Dấu hiệu 'than' chỉ thể so sánh hơn. Tính từ ngắn 'tall' thêm đuôi '-er' thành 'taller'."
+  },
+  {
+    id: 53,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "Let's _____ to the cinema tonight to watch the new movie.",
+    options: ["A. go", "B. going", "C. to go", "D. goes"],
+    correct: 0,
+    explanation: "Cấu trúc Let's + V (nguyên thể): rủ rê cùng làm gì."
+  },
+  {
+    id: 54,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "It was raining heavily, _____ we stayed at home.",
+    options: ["A. but", "B. because", "C. so", "D. however"],
+    correct: 2,
+    explanation: "Liên từ 'so' (vì vậy) chỉ kết quả của sự việc trời mưa to."
+  },
+  {
+    id: 55,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "We usually have English lessons _____ Monday morning.",
+    options: ["A. in", "B. on", "C. at", "D. from"],
+    correct: 1,
+    explanation: "Dùng giới từ 'on' trước các thứ trong tuần hoặc buổi của ngày cụ thể (Monday morning)."
+  },
+  {
+    id: 56,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "He used to _____ swimming when he was a child.",
+    options: ["A. go", "B. going", "C. went", "D. goes"],
+    correct: 0,
+    explanation: "Cấu trúc used to + V (nguyên thể): đã từng làm gì trong quá khứ."
+  },
+  {
+    id: 57,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "She is very good _____ learning foreign languages.",
+    options: ["A. in", "B. about", "C. at", "D. for"],
+    correct: 2,
+    explanation: "Cụm tính từ: be good at + V-ing/ Noun (giỏi về lĩnh vực gì)."
+  },
+  {
+    id: 58,
+    part: "Phần 2: Ngữ pháp & Từ vựng (Grammar & Vocabulary)",
+    instruction: "Chọn đáp án đúng nhất để hoàn thành các câu sau.",
+    question: "The children enjoy _____ to traditional stories.",
+    options: ["A. to listen", "B. listening", "C. listened", "D. listen"],
+    correct: 1,
+    explanation: "Sau động từ enjoy phải dùng danh động từ (V-ing)."
+  },
+  {
+    id: 59,
+    part: "Phần 3: Giao tiếp (Communication)",
+    instruction: "Chọn câu trả lời phù hợp nhất cho các tình huống giao tiếp.",
+    question: "Tom: \"Would you like a cup of tea?\"\nJerry: \"_____\"",
+    options: ["A. Yes, please.", "B. I'm sorry.", "C. It's my pleasure.", "D. You're welcome."],
+    correct: 0,
+    explanation: "Để đáp lại lời mời 'Would you like...?', câu trả lời lịch sự để đồng ý là 'Yes, please.' (Vâng, cho tôi xin)."
+  },
+  {
+    id: 60,
+    part: "Phần 3: Giao tiếp (Communication)",
+    instruction: "Chọn câu trả lời phù hợp nhất cho các tình huống giao tiếp.",
+    question: "Anna: \"Thank you very much for your help.\"\nDavid: \"_____\"",
+    options: ["A. Nothing.", "B. You're welcome.", "C. Me too.", "D. I'd love to."],
+    correct: 1,
+    explanation: "Đáp lại lời cảm ơn, mẫu câu thông dụng và lịch sự nhất là 'You're welcome.' (Không có gì đâu)."
+  },
+  {
+    id: 61,
+    part: "Phần 4: Đồng nghĩa - Trái nghĩa (Synonyms & Antonyms)",
+    instruction: "Chọn từ ĐỒNG NGHĨA với từ in đậm trong câu sau.",
+    question: "The test was very **difficult**, so many students couldn't finish it.",
+    options: ["A. easy", "B. hard", "C. simple", "D. short"],
+    correct: 1,
+    explanation: "'difficult' mang nghĩa là khó khăn, đồng nghĩa với 'hard'."
+  },
+  {
+    id: 62,
+    part: "Phần 4: Đồng nghĩa - Trái nghĩa (Synonyms & Antonyms)",
+    instruction: "Chọn từ ĐỒNG NGHĨA với từ in đậm trong câu sau.",
+    question: "She is a very **attractive** woman with a warm smile.",
+    options: ["A. beautiful", "B. ugly", "C. boring", "D. tired"],
+    correct: 0,
+    explanation: "'attractive' là hấp dẫn, thu hút (về ngoại hình), đồng nghĩa với 'beautiful'."
+  },
+  {
+    id: 63,
+    part: "Phần 4: Đồng nghĩa - Trái nghĩa (Synonyms & Antonyms)",
+    instruction: "Chọn từ TRÁI NGHĨA với từ in đậm trong câu sau.",
+    question: "The number of cars in the city will **increase** next year.",
+    options: ["A. rise", "B. grow", "C. decrease", "D. start"],
+    correct: 2,
+    explanation: "'increase' mang nghĩa là gia tăng. Trái nghĩa là 'decrease' (giảm xuống)."
+  },
+  {
+    id: 64,
+    part: "Phần 4: Đồng nghĩa - Trái nghĩa (Synonyms & Antonyms)",
+    instruction: "Chọn từ TRÁI NGHĨA với từ in đậm trong câu sau.",
+    question: "We should **start** working on the project right now.",
+    options: ["A. begin", "B. finish", "C. continue", "D. keep"],
+    correct: 1,
+    explanation: "'start' là bắt đầu. Trái nghĩa với bắt đầu là kết thúc 'finish'."
+  },
+  {
+    id: 65,
+    part: "Phần 5: Tìm lỗi sai (Error Identification)",
+    instruction: "Chọn phần gạch chân có chứa lỗi sai cần được sửa lại.",
+    question: "I (A) look forward to (B) **see** (C) you soon (D).",
+    options: ["A. I", "B. look forward to", "C. see", "D. soon"],
+    correct: 2,
+    explanation: "Cấu trúc look forward to + V-ing. Cần sửa 'see' thành 'seeing'."
+  },
+  {
+    id: 66,
+    part: "Phần 5: Tìm lỗi sai (Error Identification)",
+    instruction: "Chọn phần gạch chân có chứa lỗi sai cần được sửa lại.",
+    question: "She asked (A) me what (B) **is my name** (C) then (D).",
+    options: ["A. asked", "B. me what", "C. is my name", "D. then"],
+    correct: 2,
+    explanation: "Câu tường thuật không đảo ngữ trợ động từ lên trước chủ ngữ. Phải đổi thành 'my name was'."
+  },
+  {
+    id: 67,
+    part: "Phần 5: Tìm lỗi sai (Error Identification)",
+    instruction: "Chọn phần gạch chân có chứa lỗi sai cần được sửa lại.",
+    question: "**Because of** (A) it rained (B) heavily, we (C) stayed at home (D).",
+    options: ["A. Because of", "B. rained", "C. we", "D. stayed"],
+    correct: 0,
+    explanation: "'it rained heavily' là một mệnh đề (S+V) nên phải dùng 'Because', không dùng 'Because of' (chỉ đi với cụm danh từ/ V-ing)."
+  },
+  {
+    id: 68,
+    part: "Phần 6: Đọc điền từ (Guided Cloze)",
+    instruction: "Đọc đoạn văn và chọn đáp án đúng nhất để điền vào chỗ trống.",
+    passageTitle: "Đoạn văn:",
+    passage: "Are you looking for a cheap, clean, (28) _______ source of power that doesn't cause pollution? Solar energy is the answer. Solar energy is generated from the (29) _______ and it can be used to heat water or generate electricity. In many countries, people use solar panels on the roof of their houses. They are not only friendly to the (30) _______ but also help save a lot of money on electricity bills. Today, many scientists are trying to find new ways to use this energy (31) _______ effectively. We hope that solar energy will be used by everyone in the (32) _______.",
+    question: "Question 28:",
+    options: ["A. effective", "B. danger", "C. waste", "D. cost"],
+    correct: 0,
+    explanation: "Cần một tính từ mang nghĩa tích cực đi cùng cheap, clean. 'effective' (hiệu quả) là hợp lý nhất."
+  },
+  {
+    id: 69,
+    part: "Phần 6: Đọc điền từ (Guided Cloze)",
+    instruction: "Đọc đoạn văn và chọn đáp án đúng nhất để điền vào chỗ trống.",
+    passageTitle: "Đoạn văn:",
+    passage: "Are you looking for a cheap, clean, (28) _______ source of power that doesn't cause pollution? Solar energy is the answer. Solar energy is generated from the (29) _______ and it can be used to heat water or generate electricity. In many countries, people use solar panels on the roof of their houses. They are not only friendly to the (30) _______ but also help save a lot of money on electricity bills. Today, many scientists are trying to find new ways to use this energy (31) _______ effectively. We hope that solar energy will be used by everyone in the (32) _______.",
+    question: "Question 29:",
+    options: ["A. moon", "B. sun", "C. earth", "D. star"],
+    correct: 1,
+    explanation: "Năng lượng mặt trời (Solar energy) được tạo ra từ mặt trời (the sun)."
+  },
+  {
+    id: 70,
+    part: "Phần 6: Đọc điền từ (Guided Cloze)",
+    instruction: "Đọc đoạn văn và chọn đáp án đúng nhất để điền vào chỗ trống.",
+    passageTitle: "Đoạn văn:",
+    passage: "Are you looking for a cheap, clean, (28) _______ source of power that doesn't cause pollution? Solar energy is the answer. Solar energy is generated from the (29) _______ and it can be used to heat water or generate electricity. In many countries, people use solar panels on the roof of their houses. They are not only friendly to the (30) _______ but also help save a lot of money on electricity bills. Today, many scientists are trying to find new ways to use this energy (31) _______ effectively. We hope that solar energy will be used by everyone in the (32) _______.",
+    question: "Question 30:",
+    options: ["A. environment", "B. animals", "C. plants", "D. people"],
+    correct: 0,
+    explanation: "Cụm từ quen thuộc 'friendly to the environment' có nghĩa là thân thiện với môi trường."
+  },
+  {
+    id: 71,
+    part: "Phần 6: Đọc điền từ (Guided Cloze)",
+    instruction: "Đọc đoạn văn và chọn đáp án đúng nhất để điền vào chỗ trống.",
+    passageTitle: "Đoạn văn:",
+    passage: "Are you looking for a cheap, clean, (28) _______ source of power that doesn't cause pollution? Solar energy is the answer. Solar energy is generated from the (29) _______ and it can be used to heat water or generate electricity. In many countries, people use solar panels on the roof of their houses. They are not only friendly to the (30) _______ but also help save a lot of money on electricity bills. Today, many scientists are trying to find new ways to use this energy (31) _______ effectively. We hope that solar energy will be used by everyone in the (32) _______.",
+    question: "Question 31:",
+    options: ["A. much", "B. many", "C. more", "D. most"],
+    correct: 2,
+    explanation: "Dùng so sánh hơn 'more effectively' (một cách hiệu quả hơn)."
+  },
+  {
+    id: 72,
+    part: "Phần 6: Đọc điền từ (Guided Cloze)",
+    instruction: "Đọc đoạn văn và chọn đáp án đúng nhất để điền vào chỗ trống.",
+    passageTitle: "Đoạn văn:",
+    passage: "Are you looking for a cheap, clean, (28) _______ source of power that doesn't cause pollution? Solar energy is the answer. Solar energy is generated from the (29) _______ and it can be used to heat water or generate electricity. In many countries, people use solar panels on the roof of their houses. They are not only friendly to the (30) _______ but also help save a lot of money on electricity bills. Today, many scientists are trying to find new ways to use this energy (31) _______ effectively. We hope that solar energy will be used by everyone in the (32) _______.",
+    question: "Question 32:",
+    options: ["A. future", "B. past", "C. present", "D. history"],
+    correct: 0,
+    explanation: "'in the future' mang nghĩa là trong tương lai."
+  },
+  {
+    id: 73,
+    part: "Phần 7: Đọc hiểu (Reading Comprehension)",
+    instruction: "Đọc đoạn văn và chọn câu trả lời đúng nhất cho các câu hỏi.",
+    passageTitle: "Đoạn văn:",
+    passage: "Television is an important invention of the 20th century. It has been so popular that now we can't imagine what life would be like if there were no television. Television is a major means of communication. It brings pictures and sounds from around the world into millions of homes. Through television, viewers can see and learn about people, places and things in faraway lands. Television also provides more entertainment programs than any other kind. The programs include action-packed movies, light comedies, sports events and animated films.",
+    question: "What is the passage mainly about?",
+    options: ["A. The history of television.", "B. The benefits and popularity of television.", "C. How to make animated films.", "D. The drawbacks of television."],
+    correct: 1,
+    explanation: "Đoạn văn nói về tivi là phát minh quan trọng, phổ biến, là phương tiện giao tiếp, giáo dục và giải trí. Đáp án B bao hàm nhất."
+  },
+  {
+    id: 74,
+    part: "Phần 7: Đọc hiểu (Reading Comprehension)",
+    instruction: "Đọc đoạn văn và chọn câu trả lời đúng nhất cho các câu hỏi.",
+    passageTitle: "Đoạn văn:",
+    passage: "Television is an important invention of the 20th century. It has been so popular that now we can't imagine what life would be like if there were no television. Television is a major means of communication. It brings pictures and sounds from around the world into millions of homes. Through television, viewers can see and learn about people, places and things in faraway lands. Television also provides more entertainment programs than any other kind. The programs include action-packed movies, light comedies, sports events and animated films.",
+    question: "Television is considered an important invention of the _____ century.",
+    options: ["A. 19th", "B. 20th", "C. 21st", "D. 18th"],
+    correct: 1,
+    explanation: "Câu đầu tiên trong đoạn: 'Television is an important invention of the 20th century.'"
+  },
+  {
+    id: 75,
+    part: "Phần 7: Đọc hiểu (Reading Comprehension)",
+    instruction: "Đọc đoạn văn và chọn câu trả lời đúng nhất cho các câu hỏi.",
+    passageTitle: "Đoạn văn:",
+    passage: "Television is an important invention of the 20th century. It has been so popular that now we can't imagine what life would be like if there were no television. Television is a major means of communication. It brings pictures and sounds from around the world into millions of homes. Through television, viewers can see and learn about people, places and things in faraway lands. Television also provides more entertainment programs than any other kind. The programs include action-packed movies, light comedies, sports events and animated films.",
+    question: "What can viewers see and learn through television?",
+    options: ["A. Only sports events.", "B. Only things in their local area.", "C. People, places and things in faraway lands.", "D. How to build a television."],
+    correct: 2,
+    explanation: "Đoạn văn có ghi rõ: 'Through television, viewers can see and learn about people, places and things in faraway lands.'"
+  },
+  {
+    id: 76,
+    part: "Phần 7: Đọc hiểu (Reading Comprehension)",
+    instruction: "Đọc đoạn văn và chọn câu trả lời đúng nhất cho các câu hỏi.",
+    passageTitle: "Đoạn văn:",
+    passage: "Television is an important invention of the 20th century. It has been so popular that now we can't imagine what life would be like if there were no television. Television is a major means of communication. It brings pictures and sounds from around the world into millions of homes. Through television, viewers can see and learn about people, places and things in faraway lands. Television also provides more entertainment programs than any other kind. The programs include action-packed movies, light comedies, sports events and animated films.",
+    question: "The word \"It\" in the second sentence refers to:",
+    options: ["A. The 20th century", "B. Life", "C. Television", "D. Communication"],
+    correct: 2,
+    explanation: "Từ 'It' thay thế cho danh từ 'Television' được nhắc đến ở câu trước đó."
+  },
+  {
+    id: 77,
+    part: "Phần 7: Đọc hiểu (Reading Comprehension)",
+    instruction: "Đọc đoạn văn và chọn câu trả lời đúng nhất cho các câu hỏi.",
+    passageTitle: "Đoạn văn:",
+    passage: "Television is an important invention of the 20th century. It has been so popular that now we can't imagine what life would be like if there were no television. Television is a major means of communication. It brings pictures and sounds from around the world into millions of homes. Through television, viewers can see and learn about people, places and things in faraway lands. Television also provides more entertainment programs than any other kind. The programs include action-packed movies, light comedies, sports events and animated films.",
+    question: "Which of the following is NOT mentioned as an entertainment program on TV?",
+    options: ["A. Action-packed movies", "B. Light comedies", "C. Live concerts", "D. Animated films"],
+    correct: 2,
+    explanation: "Đoạn cuối nhắc đến: movies, comedies, sports events, animated films. Không nhắc đến 'Live concerts'."
+  },
+  {
+    id: 78,
+    part: "Phần 8: Viết lại câu (Sentence Transformation)",
+    instruction: "Chọn câu có nghĩa gần nhất với câu đã cho.",
+    question: "I don't have enough money to buy that car.",
+    options: ["A. I wish I didn't have enough money to buy that car.", "B. I wish I have enough money to buy that car.", "C. I wish I had enough money to buy that car.", "D. I wish I will have enough money to buy that car."],
+    correct: 2,
+    explanation: "Câu ước ở hiện tại lùi động từ về quá khứ đơn: wish + S + V(qkd). Sự việc trái ngược với thực tế (không có -> ước có)."
+  },
+  {
+    id: 79,
+    part: "Phần 8: Viết lại câu (Sentence Transformation)",
+    instruction: "Chọn câu có nghĩa gần nhất với câu đã cho.",
+    question: "\"What are you doing?\" she asked me.",
+    options: ["A. She asked me what I am doing.", "B. She asked me what was I doing.", "C. She asked me what I was doing.", "D. She asked me what are you doing."],
+    correct: 2,
+    explanation: "Câu tường thuật lùi thì (are -> was) và đổi ngôi (you -> I). Từ để hỏi What + Mệnh đề khẳng định (S + V)."
+  },
+  {
+    id: 80,
+    part: "Phần 8: Viết lại câu (Sentence Transformation)",
+    instruction: "Chọn câu có nghĩa gần nhất với câu đã cho.",
+    question: "They started playing chess 2 hours ago.",
+    options: ["A. They have played chess for 2 hours.", "B. They have played chess since 2 hours.", "C. They played chess for 2 hours.", "D. They have started playing chess 2 hours ago."],
+    correct: 0,
+    explanation: "Chuyển từ thì Quá khứ đơn sang Hiện tại hoàn thành: started + V-ing + thời gian + ago -> have/has + V_PII + for + khoảng thời gian."
+  }
+];
+
+// Để đảm bảo mã nguồn gọn nhẹ và tối ưu hiệu năng web, hệ thống áp dụng kỹ thuật ngân hàng đề:
+// Đề 1 và Đề 2 là các đề gốc được biên soạn cứng. Các đề từ 3 -> 10 được tạo tự động bằng 
+// cách xáo trộn ngẫu nhiên ngân hàng câu hỏi, đảm bảo mỗi đề đủ 40 câu và không trùng lặp ID.
+const allQuestionsPool = [...exam1Questions, ...exam2Questions];
+
+const generateMockExam = (examId, title) => {
+  // Trộn ngẫu nhiên ngân hàng câu hỏi
+  const shuffled = [...allQuestionsPool].sort(() => 0.5 - Math.random());
+  // Lấy ra 40 câu hỏi và gán lại ID mới để hệ thống chấm điểm không bị trùng lặp
+  const selected = shuffled.slice(0, 40).map((q, idx) => ({
+    ...q,
+    id: `${examId}_${q.id}_${idx}`
+  }));
+  return { id: examId, title, questions: selected };
+};
+
+const EXAM_DATABASE = [
+  { id: 1, title: "Đề thi thử số 1 (Đề chuẩn GDĐT)", questions: exam1Questions },
+  { id: 2, title: "Đề thi thử số 2 (Đề chuẩn GDĐT)", questions: exam2Questions },
+  generateMockExam(3, "Đề thi thử số 3 (Đề trộn tổng hợp)"),
+  generateMockExam(4, "Đề thi thử số 4 (Đề trộn tổng hợp)"),
+  generateMockExam(5, "Đề thi thử số 5 (Đề trộn tổng hợp)"),
+  generateMockExam(6, "Đề thi thử số 6 (Đề trộn tổng hợp)"),
+  generateMockExam(7, "Đề thi thử số 7 (Đề trộn tổng hợp)"),
+  generateMockExam(8, "Đề thi thử số 8 (Đề trộn tổng hợp)"),
+  generateMockExam(9, "Đề thi thử số 9 (Đề trộn tổng hợp)"),
+  generateMockExam(10, "Đề thi thử số 10 (Đề trộn tổng hợp)")
+];
+
+// Helper to parse text and style bold/underlined words mapped by **word**
+const formatText = (text) => {
+  if (!text) return null;
+  const parts = text.split(/(\*\*.*?\*\*)/g);
+  return parts.map((part, index) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return (
+        <u key={index} className="font-bold text-blue-800 decoration-blue-800 decoration-2 underline-offset-4">
+          {part.slice(2, -2)}
+        </u>
+      );
+    }
+    return <span key={index}>{part}</span>;
+  });
+};
+
+const formatPassage = (text) => {
+  if (!text) return null;
+  return text.split('\n').map((paragraph, idx) => (
+    <p key={idx} className="mb-3 text-slate-700 leading-relaxed text-justify">
+      {formatText(paragraph)}
+    </p>
+  ));
+};
+
+export default function App() {
+  const [view, setView] = useState('intro'); // intro, quiz, result, review
+  const [selectedExamId, setSelectedExamId] = useState(null);
+  const [answers, setAnswers] = useState({});
+  const [currentQIndex, setCurrentQIndex] = useState(0);
+  const [timeRemaining, setTimeRemaining] = useState(60 * 60); // 60 minutes
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+
+  // Lấy dữ liệu đề thi hiện tại
+  const currentExam = EXAM_DATABASE.find(e => e.id === selectedExamId);
+  const currentQuestions = currentExam ? currentExam.questions : [];
+
+  // Timer logic
+  useEffect(() => {
+    let interval = null;
+    if (view === 'quiz' && timeRemaining > 0) {
+      interval = setInterval(() => {
+        setTimeRemaining(t => t - 1);
+      }, 1000);
+    } else if (timeRemaining === 0 && view === 'quiz') {
+      finalizeSubmit();
+    }
+    return () => clearInterval(interval);
+  }, [view, timeRemaining]);
+
+  const formatTime = (seconds) => {
+    const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+    const s = (seconds % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  };
+
+  const handleOptionSelect = (optIndex) => {
+    if (!currentExam) return;
+    setAnswers({
+      ...answers,
+      [currentQuestions[currentQIndex].id]: optIndex
+    });
+  };
+
+  const handleNext = () => {
+    if (currentQIndex < currentQuestions.length - 1) setCurrentQIndex(prev => prev + 1);
+  };
+
+  const handlePrev = () => {
+    if (currentQIndex > 0) setCurrentQIndex(prev => prev - 1);
+  };
+
+  const handleSubmitAttempt = () => {
+    const answeredCount = Object.keys(answers).length;
+    if (answeredCount < currentQuestions.length) {
+      setShowConfirmModal(true);
+    } else {
+      finalizeSubmit();
+    }
+  };
+
+  const finalizeSubmit = () => {
+    setShowConfirmModal(false);
+    setView('result');
+  };
+
+  const calculateScore = () => {
+    let correctCount = 0;
+    currentQuestions.forEach(q => {
+      if (answers[q.id] === q.correct) correctCount++;
+    });
+    // Scale to 10 points
+    const points = (correctCount / currentQuestions.length) * 10;
+    return { count: correctCount, points: points.toFixed(2) };
+  };
+
+  const resetExam = () => {
+    setAnswers({});
+    setCurrentQIndex(0);
+    setTimeRemaining(60 * 60);
+    setView('intro');
+    setSelectedExamId(null);
+  };
+
+  const renderIntro = () => (
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 lg:p-8">
+      <div className="max-w-6xl w-full bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-100">
+        <div className="bg-gradient-to-r from-blue-600 to-indigo-700 p-8 text-center text-white">
+          <BookOpen className="w-16 h-16 mx-auto mb-4 opacity-90" />
+          <h1 className="text-3xl font-bold mb-2">Hệ Thống Luyện Thi Tuyển Sinh Vào Lớp 10</h1>
+          <h2 className="text-xl font-medium opacity-90">Môn Tiếng Anh (Chương trình chuẩn Bộ GD&ĐT)</h2>
+        </div>
+        
+        <div className="p-6 md:p-8">
+          <div className="mb-6 text-center text-slate-600">
+            <p>Vui lòng chọn một đề thi dưới đây để bắt đầu làm bài. Thời gian làm bài cho mỗi đề là 60 phút.</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {EXAM_DATABASE.map(exam => (
+              <button 
+                key={exam.id}
+                onClick={() => {
+                  setSelectedExamId(exam.id);
+                  setView('quiz');
+                  setAnswers({});
+                  setCurrentQIndex(0);
+                  setTimeRemaining(60 * 60);
+                }}
+                className="bg-white border-2 border-slate-100 hover:border-blue-500 hover:shadow-lg hover:shadow-blue-500/10 p-5 rounded-2xl text-left transition-all flex flex-col justify-between group"
+              >
+                <div className="flex items-center gap-4 mb-4">
+                  <div className="bg-blue-50 p-3 rounded-xl text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                    <FileText className="w-8 h-8" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-slate-800">{exam.title}</h3>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 text-sm text-slate-500 bg-slate-50 p-2.5 rounded-lg">
+                  <div className="flex items-center gap-1"><ListChecks className="w-4 h-4"/> 40 câu</div>
+                  <div className="w-px h-4 bg-slate-300"></div>
+                  <div className="flex items-center gap-1"><Clock className="w-4 h-4"/> 60 phút</div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderQuiz = () => {
+    if (!currentExam) return null;
+    const q = currentQuestions[currentQIndex];
+    const answeredCount = Object.keys(answers).length;
+
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800">
+        {/* Header */}
+        <header className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+          <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+            <h1 className="font-bold text-lg text-slate-700 truncate mr-4">
+              {currentExam.title}
+            </h1>
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2 bg-blue-50 text-blue-700 px-4 py-2 rounded-lg font-mono font-bold text-lg border border-blue-100">
+                <Clock className="w-5 h-5" />
+                <span className={timeRemaining < 300 ? "text-red-600 animate-pulse" : ""}>
+                  {formatTime(timeRemaining)}
+                </span>
+              </div>
+              <button 
+                onClick={handleSubmitAttempt}
+                className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2 rounded-lg transition-colors hidden md:block shadow-sm"
+              >
+                Nộp bài
+              </button>
+            </div>
+          </div>
+          {/* Progress Bar */}
+          <div className="h-1 bg-slate-100 w-full">
+            <div 
+              className="h-1 bg-green-500 transition-all duration-300" 
+              style={{ width: `${(answeredCount / currentQuestions.length) * 100}%` }}
+            ></div>
+          </div>
+        </header>
+
+        {/* Main Content */}
+        <main className="flex-1 max-w-7xl mx-auto w-full flex flex-col lg:flex-row gap-6 p-4 lg:p-6 h-full">
+          
+          {/* Left / Top: Question Area */}
+          <div className="flex-1 bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col overflow-hidden">
+            
+            {/* Part Instruction */}
+            <div className="bg-slate-50 border-b border-slate-200 px-6 py-4">
+              <h2 className="font-bold text-blue-800 mb-1">{q.part}</h2>
+              <p className="text-slate-600 italic text-sm">{q.instruction}</p>
+            </div>
+
+            <div className="p-6 flex-1 overflow-y-auto">
+              <div className="flex gap-4">
+                <div className="shrink-0 w-10 h-10 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-lg">
+                  {currentQIndex + 1}
+                </div>
+                <div className="flex-1">
+                  
+                  {/* Passage Rendering (if any) */}
+                  {q.passage && (
+                    <div className="mb-6 bg-yellow-50/50 border border-yellow-100 rounded-xl p-5 shadow-inner">
+                      {q.passageTitle && <h3 className="font-semibold text-slate-800 mb-2">{q.passageTitle}</h3>}
+                      <div className="text-base text-slate-700">
+                        {formatPassage(q.passage)}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* The Question Text */}
+                  <div className="text-lg font-medium text-slate-800 mb-6 whitespace-pre-line leading-relaxed">
+                    {formatText(q.question)}
+                  </div>
+
+                  {/* Options */}
+                  <div className="space-y-3">
+                    {q.options.map((opt, idx) => {
+                      const isSelected = answers[q.id] === idx;
+                      return (
+                        <div 
+                          key={idx}
+                          onClick={() => handleOptionSelect(idx)}
+                          className={`
+                            p-4 rounded-xl border-2 cursor-pointer transition-all flex items-center gap-3
+                            ${isSelected 
+                              ? 'border-blue-600 bg-blue-50/50 text-blue-900 shadow-sm' 
+                              : 'border-slate-200 hover:border-blue-300 hover:bg-slate-50 text-slate-700'}
+                          `}
+                        >
+                          <div className={`
+                            w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0
+                            ${isSelected ? 'border-blue-600 bg-blue-600' : 'border-slate-300 bg-white'}
+                          `}>
+                            {isSelected && <div className="w-2.5 h-2.5 rounded-full bg-white" />}
+                          </div>
+                          <span className="text-base">{formatText(opt)}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Nav */}
+            <div className="border-t border-slate-200 p-4 bg-slate-50 flex items-center justify-between">
+              <button
+                onClick={handlePrev}
+                disabled={currentQIndex === 0}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium text-slate-700 hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronLeft className="w-5 h-5" /> Trước
+              </button>
+              
+              <button
+                onClick={handleSubmitAttempt}
+                className="md:hidden bg-indigo-600 text-white px-6 py-2.5 rounded-lg font-semibold"
+              >
+                Nộp bài
+              </button>
+
+              <button
+                onClick={handleNext}
+                disabled={currentQIndex === currentQuestions.length - 1}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                Tiếp <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Right Sidebar: Question Palette */}
+          <div className="w-full lg:w-80 shrink-0 flex flex-col gap-4">
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+              <h3 className="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <ListChecks className="w-5 h-5 text-blue-600" /> Bảng câu hỏi
+              </h3>
+              <div className="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2">
+                {currentQuestions.map((qData, idx) => {
+                  const isAnswered = answers[qData.id] !== undefined;
+                  const isCurrent = currentQIndex === idx;
+                  return (
+                    <button
+                      key={qData.id}
+                      onClick={() => setCurrentQIndex(idx)}
+                      className={`
+                        aspect-square rounded-lg font-semibold text-sm flex items-center justify-center transition-all border-2
+                        ${isCurrent ? 'ring-2 ring-blue-400 ring-offset-2' : ''}
+                        ${isAnswered 
+                          ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700' 
+                          : 'bg-white text-slate-600 border-slate-200 hover:border-blue-400 hover:bg-blue-50'}
+                      `}
+                    >
+                      {idx + 1}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-6 flex items-center gap-4 text-sm text-slate-600">
+                <div className="flex items-center gap-1.5">
+                  <div className="w-3 h-3 rounded-sm bg-blue-600"></div> Đã làm
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <div className="w-3 h-3 rounded-sm border-2 border-slate-200 bg-white"></div> Chưa làm
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </main>
+
+        {/* Submit Confirmation Modal */}
+        {showConfirmModal && (
+          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 animate-in fade-in zoom-in duration-200">
+              <div className="flex items-center gap-3 text-amber-600 mb-4">
+                <AlertCircle className="w-8 h-8" />
+                <h3 className="text-xl font-bold text-slate-800">Nộp bài thi?</h3>
+              </div>
+              <p className="text-slate-600 mb-6 text-lg">
+                Bạn đã làm <strong className="text-blue-600">{answeredCount}/{currentQuestions.length}</strong> câu. <br/>
+                {answeredCount < currentQuestions.length && "Vẫn còn câu hỏi chưa chọn đáp án."} Bạn có chắc chắn muốn nộp bài ngay lúc này?
+              </p>
+              <div className="flex gap-3 justify-end">
+                <button 
+                  onClick={() => setShowConfirmModal(false)}
+                  className="px-5 py-2.5 rounded-xl font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
+                >
+                  Quay lại làm tiếp
+                </button>
+                <button 
+                  onClick={finalizeSubmit}
+                  className="px-5 py-2.5 rounded-xl font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-md"
+                >
+                  Đồng ý nộp bài
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderResult = () => {
+    const { count, points } = calculateScore();
+    const isPass = parseFloat(points) >= 5.0;
+
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <div className="max-w-xl w-full bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-100 text-center">
+          <div className={`p-10 text-white ${isPass ? 'bg-gradient-to-br from-green-500 to-emerald-600' : 'bg-gradient-to-br from-red-500 to-rose-600'}`}>
+            {isPass ? (
+              <CheckCircle2 className="w-24 h-24 mx-auto mb-4 opacity-90" />
+            ) : (
+              <XCircle className="w-24 h-24 mx-auto mb-4 opacity-90" />
+            )}
+            <h1 className="text-3xl font-bold mb-2">Hoàn thành bài thi!</h1>
+            <p className="text-lg opacity-90">
+              {currentExam.title} - {isPass ? 'Chúc mừng bạn đã đạt điểm yêu cầu!' : 'Đừng nản chí, hãy xem lại giải thích chi tiết nhé!'}
+            </p>
+          </div>
+          
+          <div className="p-10">
+            <div className="flex justify-center items-center gap-12 mb-8">
+              <div>
+                <p className="text-slate-500 text-sm font-medium uppercase tracking-wider mb-1">Số câu đúng</p>
+                <p className="text-4xl font-bold text-slate-800">{count}<span className="text-2xl text-slate-400">/{currentQuestions.length}</span></p>
+              </div>
+              <div className="w-px h-16 bg-slate-200"></div>
+              <div>
+                <p className="text-slate-500 text-sm font-medium uppercase tracking-wider mb-1">Điểm số</p>
+                <p className="text-4xl font-bold text-slate-800">{points}<span className="text-2xl text-slate-400">/10</span></p>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <button 
+                onClick={() => setView('review')}
+                className="flex-1 bg-blue-50 text-blue-700 hover:bg-blue-100 font-bold py-3.5 px-6 rounded-xl flex items-center justify-center gap-2 transition-colors border border-blue-200"
+              >
+                <BookOpen className="w-5 h-5" />
+                Xem giải thích
+              </button>
+              <button 
+                onClick={resetExam}
+                className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 px-6 rounded-xl flex items-center justify-center gap-2 transition-colors shadow-md shadow-indigo-600/20"
+              >
+                <FileText className="w-5 h-5" />
+                Chọn đề khác
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const renderReview = () => {
+    return (
+      <div className="min-h-screen bg-slate-50 font-sans text-slate-800 pb-12">
+        <header className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+          <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+            <h1 className="font-bold text-lg text-slate-800 flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-blue-600" />
+              Giải thích đáp án ({currentExam.title})
+            </h1>
+            <button 
+              onClick={() => setView('result')}
+              className="text-slate-600 hover:text-slate-900 font-medium px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+            >
+              Quay lại kết quả
+            </button>
+          </div>
+        </header>
+
+        <main className="max-w-4xl mx-auto px-4 mt-8 space-y-8">
+          {currentQuestions.map((q, idx) => {
+            const userAns = answers[q.id];
+            const isCorrect = userAns === q.correct;
+            const isUnanswered = userAns === undefined;
+
+            return (
+              <div key={q.id} className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div className={`px-6 py-3 border-b flex justify-between items-center ${isCorrect ? 'bg-green-50 border-green-100' : 'bg-red-50 border-red-100'}`}>
+                  <span className="font-bold text-slate-800 flex items-center gap-2">
+                    Câu {idx + 1}
+                    {isCorrect && <CheckCircle2 className="w-5 h-5 text-green-600" />}
+                    {!isCorrect && !isUnanswered && <XCircle className="w-5 h-5 text-red-600" />}
+                    {isUnanswered && <AlertCircle className="w-5 h-5 text-amber-500" />}
+                  </span>
+                  <span className={`font-semibold text-sm ${isCorrect ? 'text-green-700' : 'text-red-700'}`}>
+                    {isCorrect ? 'Đúng' : isUnanswered ? 'Chưa trả lời' : 'Sai'}
+                  </span>
+                </div>
+                
+                <div className="p-6">
+                  {q.passage && (
+                    <div className="mb-4 text-slate-600 bg-slate-50 p-4 rounded-xl border border-slate-100 text-sm">
+                      {q.passageTitle && <p className="font-semibold mb-1">{q.passageTitle}</p>}
+                      {formatPassage(q.passage)}
+                    </div>
+                  )}
+
+                  <div className="text-lg font-medium text-slate-800 mb-4 whitespace-pre-line">
+                    {formatText(q.question)}
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-3 mb-6">
+                    {q.options.map((opt, oIdx) => {
+                      let btnClass = "border-slate-200 bg-white text-slate-700";
+                      let icon = null;
+
+                      if (oIdx === q.correct) {
+                        btnClass = "border-green-500 bg-green-50/50 text-green-800 shadow-sm";
+                        icon = <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0" />;
+                      } else if (oIdx === userAns && oIdx !== q.correct) {
+                        btnClass = "border-red-400 bg-red-50/50 text-red-800";
+                        icon = <XCircle className="w-5 h-5 text-red-500 shrink-0" />;
+                      }
+
+                      return (
+                        <div key={oIdx} className={`p-4 rounded-xl border-2 flex items-center justify-between gap-3 ${btnClass}`}>
+                          <span>{formatText(opt)}</span>
+                          {icon}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="bg-blue-50 border border-blue-100 rounded-xl p-5 flex gap-4 items-start">
+                    <div className="shrink-0 w-8 h-8 rounded-full bg-blue-200 text-blue-700 flex items-center justify-center">
+                      <BookOpen className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-blue-900 mb-1">Giải thích chi tiết:</h4>
+                      <p className="text-blue-800/90 leading-relaxed text-justify">
+                        {q.explanation}
+                      </p>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            );
+          })}
+        </main>
+      </div>
+    );
+  };
+
+  return (
+    <div className="min-h-screen font-sans selection:bg-blue-200">
+      {view === 'intro' && renderIntro()}
+      {view === 'quiz' && renderQuiz()}
+      {view === 'result' && renderResult()}
+      {view === 'review' && renderReview()}
+    </div>
+  );
+}
